@@ -17,7 +17,7 @@ Queue locks from flat to NUMA-aware
 <div class="pt-8 text-sm opacity-70">
 Miguel Flor · 73864
 <br/>
-Miguel Flor · 73864
+José Costa · 72899
 </div>
 
 <QrCode
