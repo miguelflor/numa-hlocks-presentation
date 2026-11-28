@@ -108,6 +108,24 @@ clicks: 3
 
 ---
 layout: default
+clicks: 1
+---
+
+# Problem 1: from 2 to 8 threads
+
+<LockComparison focus-early-growth :step="$clicks" />
+
+---
+layout: default
+clicks: 2
+---
+
+# Problem 2: from 16 threads on
+
+<RemoteHandoffs :step="$clicks" />
+
+---
+layout: default
 ---
 
 # 

@@ -250,7 +250,7 @@ const clipId = `lock-plot-${useId()}`
           :y="EARLY_CHANGES_POS.y + (l + 1) * EARLY_CHANGES_POS.gap"
         >
           <tspan :style="{ fill: change.color }">{{ change.text }}</tspan>
-          <tspan class="early-name"> {{ change.name }}</tspan>
+          <tspan class="early-name" dx="10">{{ change.name }}</tspan>
         </text>
       </g>
 
