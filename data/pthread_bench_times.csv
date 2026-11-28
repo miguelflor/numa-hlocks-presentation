@@ -1,0 +1,15 @@
+lock,placement,threads,iters_per_thread,avg_s,mops_per_s,avg_local,avg_remote,status
+pthread,one-socket,1,10000000,0.069301,144.299,10000000,0,ok
+pthread,one-socket,2,5000000,0.336505,29.717,10000000,0,ok
+pthread,one-socket,4,2500000,0.368087,27.167,10000000,0,ok
+pthread,one-socket,8,1250000,0.872923,11.456,10000000,0,ok
+pthread,one-socket,16,625000,0.267649,37.362,10000000,0,ok
+pthread,one-socket,32,312500,0.393777,25.395,10000000,0,ok
+pthread,one-socket,64,156250,,,,,skipped
+pthread,split,1,10000000,,,,,skipped
+pthread,split,2,5000000,0.161333,61.984,9949830,50169,ok
+pthread,split,4,2500000,0.399910,25.006,9808915,191084,ok
+pthread,split,8,1250000,1.802699,5.547,8424113,1575886,ok
+pthread,split,16,625000,0.469010,21.322,9774329,225671,ok
+pthread,split,32,312500,0.435644,22.955,9818982,181017,ok
+pthread,split,64,156250,0.630920,15.850,9746417,253582,ok

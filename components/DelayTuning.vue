@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { useIsSlideActive } from '@slidev/client'
+import { computed, useId } from 'vue'
 import rawCsv from '../data/hclh_bench_wait_times.csv?raw'
+import { linePath, okRows, useSlideShown, useTweened } from './chart'
 
 /**
  * HCLH throughput against the combining delay, one curve per thread count,
@@ -40,17 +40,10 @@ interface Series {
 const COLORS = ['#0ea5e9', '#6366f1', '#a855f7', '#ec4899', '#f97316', '#16a34a'] as const
 
 function parseSeries(csv: string): Series[] {
-  const [header, ...lines] = csv.trim().split('\n')
-  const cols = header.split(',')
-  const col = (row: string[], name: string) => row[cols.indexOf(name)]
-
   const byThreads = new Map<number, Point[]>()
-  for (const line of lines) {
-    const row = line.split(',')
-    if (col(row, 'status') !== 'ok')
-      continue
-    const threads = Number(col(row, 'threads'))
-    const point = { us: Number(col(row, 'wait_ns')) / 1000, mops: Number(col(row, 'mops_per_s')) }
+  for (const row of okRows(csv)) {
+    const threads = Number(row.threads)
+    const point = { us: Number(row.wait_ns) / 1000, mops: Number(row.mops_per_s) }
     byThreads.set(threads, [...(byThreads.get(threads) ?? []), point])
   }
 
@@ -94,17 +87,13 @@ const X_TICKS = Array.from({ length: Math.floor(X_MAX / X_TICK_STEP) + 1 }, (_, 
 // State
 // ---------------------------------------------------------------------------
 
-const isActive = useIsSlideActive()
-/** False until the first paint, so the first curve animates instead of popping in. */
-const isReady = ref(false)
+const isShown = useSlideShown()
 
 /** Number of curves on screen. Nothing is drawn while the slide is not shown. */
-const shown = computed(() =>
-  isReady.value && isActive.value ? Math.min(props.step + 1, SERIES.length) : 0,
-)
+const shown = computed(() => (isShown.value ? Math.min(props.step + 1, SERIES.length) : 0))
 
 /** One click after the last curve: emphasise every best delay. */
-const isSummary = computed(() => isReady.value && isActive.value && props.step >= SERIES.length)
+const isSummary = computed(() => isShown.value && props.step >= SERIES.length)
 
 /** The y axis fits the visible curves, or the first one before anything is drawn. */
 const targetYMax = computed(() => {
@@ -113,39 +102,7 @@ const targetYMax = computed(() => {
   return Math.ceil((peak * HEADROOM) / Y_TICK_STEP) * Y_TICK_STEP
 })
 
-/** Animated towards `targetYMax`; every path is recomputed from it each frame. */
-const yMax = ref(targetYMax.value)
-let frame = 0
-
-const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-watch(targetYMax, (to) => {
-  cancelAnimationFrame(frame)
-  if (prefersReducedMotion()) {
-    yMax.value = to
-    return
-  }
-  const from = yMax.value
-  let start: number | undefined
-  const tick = (now: number) => {
-    // Timed from the first frame: a frame timestamp can predate this watcher.
-    start ??= now
-    const t = Math.min((now - start) / RESCALE_MS, 1)
-    yMax.value = from + (to - from) * easeInOut(t)
-    if (t < 1)
-      frame = requestAnimationFrame(tick)
-  }
-  frame = requestAnimationFrame(tick)
-})
-
-onMounted(() => {
-  // Two frames: the hidden state must be painted before switching to visible.
-  frame = requestAnimationFrame(() => {
-    frame = requestAnimationFrame(() => (isReady.value = true))
-  })
-})
-onBeforeUnmount(() => cancelAnimationFrame(frame))
+const yMax = useTweened(targetYMax, RESCALE_MS)
 
 const yScale = (mops: number) => PLOT_BOTTOM - (mops / yMax.value) * PLOT.h
 
@@ -154,11 +111,7 @@ const yTicks = computed(() =>
 )
 
 const paths = computed(() =>
-  SERIES.map(s =>
-    s.points
-      .map((p, i) => `${i ? 'L' : 'M'}${xScale(p.us).toFixed(1)},${yScale(p.mops).toFixed(1)}`)
-      .join(''),
-  ),
+  SERIES.map(s => linePath(s.points.map(p => ({ x: xScale(p.us), y: yScale(p.mops) })))),
 )
 
 const peaks = computed(() => SERIES.map(s => ({ x: xScale(s.best.us), y: yScale(s.best.mops) })))
