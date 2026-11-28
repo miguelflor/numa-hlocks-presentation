@@ -88,7 +88,17 @@ TODO....
 
 ---
 layout: default
+# Must equal the number of thread counts in data/hclh_bench_wait_times.csv minus one.
+clicks: 5
 ---
 
 # Fine tuning the combining delay
+
+<DelayTuning :step="$clicks" />
+
+---
+layout: default
+---
+
+# Number of handoffs
 
