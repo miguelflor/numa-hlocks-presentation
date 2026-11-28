@@ -10,8 +10,10 @@ import rawCsv from '../data/hclh_bench_wait_times.csv?raw'
  *   step k  curves 0..k are drawn; curve k is the current one. The y axis
  *           rescales to fit the visible curves while curve k draws itself,
  *           then a dotted line marks its best delay.
+ *   last    every curve fades back and the best delays are emphasised, on the
+ *           lines and in the legend.
  *
- * The slide must declare `clicks: 5` (one less than the number of curves).
+ * The slide must declare `clicks: 6` (the number of curves).
  */
 const props = withDefaults(defineProps<{ step?: number }>(), { step: 0 })
 
@@ -77,7 +79,7 @@ const VIEW_W = 920
 const VIEW_H = 380
 const PLOT = { x: 64, y: 16, w: 620, h: 300 }
 const PLOT_BOTTOM = PLOT.y + PLOT.h
-const LEGEND = { x: 720, y: 28, gap: 46 }
+const LEGEND = { x: 720, y: 28, gap: 54, w: 190 }
 const X_TICK_STEP = 10
 const Y_TICK_STEP = 0.5
 /** Free space above the highest visible peak, as a fraction of it. */
@@ -100,6 +102,9 @@ const isReady = ref(false)
 const shown = computed(() =>
   isReady.value && isActive.value ? Math.min(props.step + 1, SERIES.length) : 0,
 )
+
+/** One click after the last curve: emphasise every best delay. */
+const isSummary = computed(() => isReady.value && isActive.value && props.step >= SERIES.length)
 
 /** The y axis fits the visible curves, or the first one before anything is drawn. */
 const targetYMax = computed(() => {
@@ -160,18 +165,22 @@ const peaks = computed(() => SERIES.map(s => ({ x: xScale(s.best.us), y: yScale(
 
 const stateClass = (i: number) => ({
   'is-visible': i < shown.value,
-  'is-current': i === shown.value - 1,
+  'is-current': i === shown.value - 1 && !isSummary.value,
 })
 
 const gain = (s: Series) => Math.round((s.best.mops / s.base - 1) * 100)
-const bestLabel = (s: Series) => `best ${s.best.us} µs${s.best.us ? ` (+${gain(s)}%)` : ''}`
 
 const clipId = `delay-plot-${useId()}`
 </script>
 
 <template>
   <div class="delay-tuning">
-    <svg :viewBox="`0 0 ${VIEW_W} ${VIEW_H}`" role="img" aria-label="HCLH throughput against the combining delay">
+    <svg
+      :viewBox="`0 0 ${VIEW_W} ${VIEW_H}`"
+      :class="{ 'is-summary': isSummary }"
+      role="img"
+      aria-label="HCLH throughput against the combining delay"
+    >
       <defs>
         <clipPath :id="clipId">
           <rect :x="PLOT.x" :y="PLOT.y - 8" :width="PLOT.w + 8" :height="PLOT.h + 8" />
@@ -260,6 +269,14 @@ const clipId = `delay-plot-${useId()}`
       </text>
 
       <!-- Legend ------------------------------------------------------------->
+      <rect
+        class="legend-highlight"
+        :x="LEGEND.x - 16"
+        :y="LEGEND.y - 22"
+        :width="LEGEND.w"
+        :height="SERIES.length * LEGEND.gap + 8"
+        rx="12"
+      />
       <g
         v-for="(s, i) in SERIES"
         :key="`legend-${s.threads}`"
@@ -269,7 +286,10 @@ const clipId = `delay-plot-${useId()}`
       >
         <line x1="0" x2="26" y1="0" y2="0" :style="{ stroke: s.color }" />
         <text class="legend-title" x="36" y="0" dominant-baseline="middle">{{ s.threads }} threads</text>
-        <text class="legend-best" x="36" y="18" dominant-baseline="middle">{{ bestLabel(s) }}</text>
+        <text class="legend-best" x="36" y="22" dominant-baseline="middle">
+          <tspan class="legend-delay" :style="{ fill: s.color }">{{ s.best.us }} µs</tspan>
+          <tspan v-if="s.best.us" class="legend-gain"> +{{ gain(s) }}%</tspan>
+        </text>
       </g>
     </svg>
   </div>
@@ -442,7 +462,16 @@ svg {
 
 .legend-best {
   fill: var(--slate);
-  font-size: 13px;
+}
+
+.legend-delay {
+  font-size: 20px;
+  font-weight: 800;
+  transition: font-size 400ms;
+}
+
+.legend-gain {
+  font-size: 14px;
 }
 
 .legend.is-visible {
@@ -451,6 +480,34 @@ svg {
 
 .legend.is-current {
   opacity: 1;
+}
+
+/* Summary: the best delays are what the CLH comparison uses ---------------- */
+.legend-highlight {
+  fill: #fef3c7;
+  stroke: #f59e0b;
+  stroke-width: 2;
+  opacity: 0;
+  transition: opacity 400ms;
+}
+
+.is-summary .legend-highlight,
+.is-summary .legend.is-visible,
+.is-summary .peak.is-visible,
+.is-summary .max-line.is-visible {
+  opacity: 1;
+}
+
+.is-summary .curve.is-visible {
+  opacity: 0.15;
+}
+
+.is-summary .max-line.is-visible {
+  stroke-width: 7;
+}
+
+.is-summary .legend-delay {
+  font-size: 24px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -462,7 +519,9 @@ svg {
   .peak.is-current,
   .best-label,
   .best-label.is-current,
-  .legend {
+  .legend,
+  .legend-delay,
+  .legend-highlight {
     transition: none;
   }
 }
