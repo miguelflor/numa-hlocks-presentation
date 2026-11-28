@@ -88,8 +88,8 @@ TODO....
 
 ---
 layout: default
-# Must equal the number of thread counts in data/hclh_bench_wait_times.csv minus one.
-clicks: 5
+# Must equal the number of thread counts in data/hclh_bench_wait_times.csv (one click per extra curve, plus the summary).
+clicks: 6
 ---
 
 # Fine tuning the combining delay
@@ -98,7 +98,17 @@ clicks: 5
 
 ---
 layout: default
+# Must equal the number of locks in components/LockComparison.vue minus one.
+clicks: 2
 ---
 
-# Number of handoffs
+# CLH vs HCLH vs pthread_mutex_t
+
+<LockComparison :step="$clicks" />
+
+---
+layout: default
+---
+
+# 
 
