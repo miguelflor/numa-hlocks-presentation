@@ -98,8 +98,8 @@ clicks: 6
 
 ---
 layout: default
-# Must equal the number of locks in components/LockComparison.vue minus one.
-clicks: 2
+# Must equal the number of locks in components/LockComparison.vue (one click per extra lock, plus the log scale).
+clicks: 3
 ---
 
 # CLH vs HCLH vs pthread_mutex_t

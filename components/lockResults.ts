@@ -1,0 +1,49 @@
+import clhCsv from '../data/clh_bench_times.csv?raw'
+import hclhCsv from '../data/hclh_bench_times.csv?raw'
+import pthreadCsv from '../data/pthread_bench_times.csv?raw'
+import { okRows } from './chart'
+
+/** Lock comparison results (threads split across both sockets), per thread count. */
+
+export const PLACEMENT = 'split'
+export const THREADS = [2, 4, 8, 16, 32, 64] as const
+
+export interface LockResult {
+  name: string
+  note: string
+  color: string
+  /** Throughput in Mops/s, one entry per THREADS. */
+  mops: readonly number[]
+  /** Share of handoffs that passed the lock to the other socket, in %. */
+  remotePct: readonly number[]
+}
+
+function loadLock(name: string, note: string, color: string, csv: string): LockResult {
+  const rows = new Map(
+    okRows(csv)
+      .filter(row => row.placement === PLACEMENT)
+      .map(row => [Number(row.threads), row]),
+  )
+  const perThread = THREADS.map((t) => {
+    const row = rows.get(t)
+    if (!row)
+      throw new Error(`${name}: no ${PLACEMENT} result for ${t} threads`)
+    const local = Number(row.avg_local)
+    const remote = Number(row.avg_remote)
+    return { mops: Number(row.mops_per_s), remotePct: (remote / (local + remote)) * 100 }
+  })
+  return {
+    name,
+    note,
+    color,
+    mops: perThread.map(p => p.mops),
+    remotePct: perThread.map(p => p.remotePct),
+  }
+}
+
+export const CLH = loadLock('CLH', 'flat FIFO queue', '#eb6834', clhCsv)
+export const HCLH = loadLock('HCLH', 'best delay per count', '#2a78d6', hclhCsv)
+export const PTHREAD = loadLock('pthread_mutex_t', 'baseline', '#1baf7a', pthreadCsv)
+
+/** HCLH throughput over CLH, one entry per THREADS. */
+export const SPEEDUPS = THREADS.map((_, i) => HCLH.mops[i] / CLH.mops[i])
