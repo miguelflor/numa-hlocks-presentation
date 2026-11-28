@@ -36,6 +36,7 @@ clicks: 5
 
 ---
 layout: default
+# Must equal the number of stages in components/ClhDemo.vue (4 processes x (3 lock + 2 unlock)).
 clicks: 20
 ---
 
@@ -45,22 +46,49 @@ clicks: 20
 
 ---
 layout: default
-# Must equal the number of actions in components/numaModel.ts (PROBLEM).
-clicks: 4
+# Must equal the number of SCENES in components/numaModel.ts minus one.
+clicks: 2
 class: text-center
 ---
 
 # CLH in NUMA
 
-<NumaQueue variant="problem" :step="$clicks" />
+<NumaQueue :step="$clicks" />
 
 ---
 layout: default
-# Must equal the number of actions in components/numaModel.ts (GROUPED).
-clicks: 4
+# Must equal the number of captions in components/HclhDemo.vue minus one.
+clicks: 9
 class: text-center
 ---
 
-# Keep the line on the same node
+# How HCLH works
 
-<NumaQueue variant="grouped" :step="$clicks" />
+<HclhDemo :step="$clicks" />
+
+
+---
+layout: default
+# Must equal the number of scenes in components/SpliceDemo.vue minus one.
+clicks: 6
+class: text-center
+---
+
+# Splicing a slice: two swaps
+
+<SpliceDemo :step="$clicks" />
+
+---
+layout: default
+---
+
+# How benchmarking works ....
+
+TODO....
+
+---
+layout: default
+---
+
+# Fine tuning the combining delay
+
