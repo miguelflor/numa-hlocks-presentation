@@ -47,3 +47,20 @@ export const PTHREAD = loadLock('pthread_mutex_t', 'baseline', '#1baf7a', pthrea
 
 /** HCLH throughput over CLH, one entry per THREADS. */
 export const SPEEDUPS = THREADS.map((_, i) => HCLH.mops[i] / CLH.mops[i])
+
+export interface ThroughputPoint {
+  threads: number
+  mops: number
+}
+
+/** Every finished run of one placement, by thread count (counts may differ per placement). */
+function placementSeries(csv: string, placement: string): ThroughputPoint[] {
+  return okRows(csv)
+    .filter(row => row.placement === placement)
+    .map(row => ({ threads: Number(row.threads), mops: Number(row.mops_per_s) }))
+    .sort((a, b) => a.threads - b.threads)
+}
+
+/** CLH with every thread on one socket (UMA) and split across both (NUMA). */
+export const CLH_UMA = placementSeries(clhCsv, 'one-socket')
+export const CLH_NUMA = placementSeries(clhCsv, PLACEMENT)

@@ -36,8 +36,10 @@ browser, clicking through every step **forwards and backwards**.
 slides.md              all slides (frontmatter per slide, `---` separated)
 components/            Vue components, auto-registered by Slidev (use them as <Name /> in slides.md)
   *Demo.vue, NumaQueue, SpliceDemo   lock algorithm animations (NUMA, CLH, HCLH, splicing)
+  CcdDemo.vue          one EPYC 7343: assumed shared L3 vs 4 CCDs with their own slice ("Results Explanation")
   DelayTuning.vue      HCLH throughput vs combining delay, one curve per thread count
   LockComparison.vue   CLH vs HCLH vs pthread_mutex_t throughput (also the "Problem 1" slide, focus-early-growth)
+  PlacementComparison.vue  CLH on one socket (UMA) vs split across both (NUMA) throughput
   RemoteHandoffs.vue   share of cross-socket handoffs + HCLH speedup ("Problem 2" slide)
   PaperDesk.vue        papers side by side: scrolls to a page, zooms in, amber pen underlines phrases
   paperTypes.ts        types for PaperDesk.vue and papers/*.ts

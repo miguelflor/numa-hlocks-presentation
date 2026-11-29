@@ -126,6 +126,7 @@ class: flex flex-col justify-center
 - **No report of tuning**, so we expect a better difference between CLH and HCLH
 - More threads we expect less percentage of remote handoffs
 - Consequently a better throughput
+- **CLH on NUMA** with a **worst** performance
 
 </v-clicks>
 
@@ -144,6 +145,16 @@ class: flex flex-col justify-center
   margin-top: 1.6rem;
 }
 </style>
+
+---
+layout: default
+# One click per extra curve: UMA, then NUMA (components/PlacementComparison.vue).
+clicks: 1
+---
+
+# UMA CLH vs NUMA CLH
+
+<PlacementComparison :step="$clicks" />
 
 ---
 layout: default
@@ -172,6 +183,22 @@ clicks: 2
 # Problem 2: from 16 threads on
 
 <RemoteHandoffs :step="$clicks" />
+
+---
+layout: section
+---
+
+# Results Explanation
+
+---
+layout: default
+# Must equal the number of steps in components/CcdDemo.vue minus one.
+clicks: 4
+---
+
+# CCDs: a NUMA inside the socket
+
+<CcdDemo :step="$clicks" />
 
 ---
 layout: default
