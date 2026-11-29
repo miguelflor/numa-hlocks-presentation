@@ -97,6 +97,15 @@ clicks: 6
 <DelayTuning :step="$clicks" />
 
 ---
+layout: none
+# What do we expect.
+# Per paper: first page, scroll to its page, one step per mark (components/PaperDesk.vue); minus one.
+clicks: 5
+---
+
+<PaperDesk :step="$clicks" :names="['luchangco-2006', 'boyd-wickizer-2012']" />
+
+---
 layout: default
 # Must equal the number of locks in components/LockComparison.vue (one click per extra lock, plus the log scale).
 clicks: 3
