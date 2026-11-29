@@ -72,7 +72,7 @@ const VIEW_W = 920
 const VIEW_H = 380
 const PLOT = { x: 64, y: 16, w: 620, h: 300 }
 const PLOT_BOTTOM = PLOT.y + PLOT.h
-const LEGEND = { x: 720, y: 28, gap: 54, w: 190 }
+const LEGEND = { x: 720, y: 28, gap: 54 }
 const X_TICK_STEP = 10
 const Y_TICK_STEP = 0.5
 /** Free space above the highest visible peak, as a fraction of it. */
@@ -222,14 +222,6 @@ const clipId = `delay-plot-${useId()}`
       </text>
 
       <!-- Legend ------------------------------------------------------------->
-      <rect
-        class="legend-highlight"
-        :x="LEGEND.x - 16"
-        :y="LEGEND.y - 22"
-        :width="LEGEND.w"
-        :height="SERIES.length * LEGEND.gap + 8"
-        rx="12"
-      />
       <g
         v-for="(s, i) in SERIES"
         :key="`legend-${s.threads}`"
@@ -436,15 +428,6 @@ svg {
 }
 
 /* Summary: the best delays are what the CLH comparison uses ---------------- */
-.legend-highlight {
-  fill: #fef3c7;
-  stroke: #f59e0b;
-  stroke-width: 2;
-  opacity: 0;
-  transition: opacity 400ms;
-}
-
-.is-summary .legend-highlight,
 .is-summary .legend.is-visible,
 .is-summary .peak.is-visible,
 .is-summary .max-line.is-visible {
@@ -473,8 +456,7 @@ svg {
   .best-label,
   .best-label.is-current,
   .legend,
-  .legend-delay,
-  .legend-highlight {
+  .legend-delay {
     transition: none;
   }
 }
