@@ -97,6 +97,12 @@ clicks: 6
 <DelayTuning :step="$clicks" />
 
 ---
+layout: section
+---
+
+# Expectations
+
+---
 layout: none
 # What do we expect.
 # Per paper: first page, scroll to its page, one step per mark (components/PaperDesk.vue); minus one.
@@ -104,6 +110,40 @@ clicks: 5
 ---
 
 <PaperDesk :step="$clicks" :names="['luchangco-2006', 'boyd-wickizer-2012']" />
+
+
+---
+layout: default
+class: flex flex-col justify-center
+---
+
+# Expectations
+
+<div class="expectations">
+
+<v-clicks>
+
+- **No report of tuning**, so we expect a better difference between CLH and HCLH
+- More threads we expect less percentage of remote handoffs
+- Consequently a better throughput
+
+</v-clicks>
+
+</div>
+
+<style>
+.expectations {
+  font-size: 1.9rem;
+}
+
+.expectations li {
+  line-height: 1.3;
+}
+
+.expectations li + li {
+  margin-top: 1.6rem;
+}
+</style>
 
 ---
 layout: default

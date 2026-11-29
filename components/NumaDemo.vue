@@ -58,7 +58,7 @@ const memoryTarget: Point = { x: 158, y: 138 }
 const localPath = 'M 231 138 L 158 138'
 const remotePath = 'M 365 304 L 365 240 L 158 240 L 158 138'
 
-/** Same ratio as the "~2x" label, so the animation matches the numbers. */
+/** The remote packet travels slower, so the extra latency is visible. */
 const LOCAL_DURATION = '1s'
 const REMOTE_DURATION = '2s'
 
@@ -203,30 +203,6 @@ const visibleProcessors = computed(() =>
       <Transition name="caption" mode="out-in">
         <p :key="step" class="numa-demo__caption">{{ caption }}</p>
       </Transition>
-
-      <div class="latency" :class="{ 'is-visible': step >= 4 }">
-        <div class="latency__row">
-          <span class="latency__label">Local</span>
-          <div class="latency__track">
-            <div
-              class="latency__bar"
-              :style="{ width: step >= 4 ? '50%' : '0%', background: LOCAL_COLOR }"
-            />
-          </div>
-          <span class="latency__value">1×</span>
-        </div>
-        <div class="latency__row">
-          <span class="latency__label">Remote</span>
-          <div class="latency__track">
-            <div
-              class="latency__bar"
-              :style="{ width: step >= 5 ? '100%' : '0%', background: REMOTE_COLOR }"
-            />
-          </div>
-          <span class="latency__value">~2×</span>
-        </div>
-        <p class="latency__note">Relative latency, illustrative. The real ratio depends on the machine.</p>
-      </div>
     </div>
   </div>
 </template>
@@ -339,52 +315,5 @@ const visibleProcessors = computed(() =>
 .caption-leave-to {
   opacity: 0;
   transform: translateY(-8px);
-}
-
-/* Latency comparison */
-.latency {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-
-.latency.is-visible {
-  opacity: 1;
-}
-
-.latency__row {
-  display: grid;
-  grid-template-columns: 4.5rem 1fr 2.5rem;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.latency__label {
-  font-weight: 600;
-}
-
-.latency__track {
-  height: 1.1rem;
-  border-radius: 0.55rem;
-  background: rgb(148 163 184 / 0.25);
-  overflow: hidden;
-}
-
-.latency__bar {
-  height: 100%;
-  border-radius: inherit;
-  transition: width 1s ease-out;
-}
-
-.latency__value {
-  font-weight: 700;
-}
-
-.latency__note {
-  margin: 0;
-  font-size: 0.7rem;
-  opacity: 0.55;
 }
 </style>
