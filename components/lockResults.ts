@@ -1,7 +1,7 @@
 import clhCsv from '../data/clh_bench_times.csv?raw'
 import hclhCsv from '../data/hclh_bench_times.csv?raw'
 import pthreadCsv from '../data/pthread_bench_times.csv?raw'
-import { okRows } from './chart'
+import { okRows, parseCsv } from './chart'
 
 /** Lock comparison results (threads split across both sockets), per thread count. */
 
@@ -64,3 +64,49 @@ function placementSeries(csv: string, placement: string): ThroughputPoint[] {
 /** CLH with every thread on one socket (UMA) and split across both (NUMA). */
 export const CLH_UMA = placementSeries(clhCsv, 'one-socket')
 export const CLH_NUMA = placementSeries(clhCsv, PLACEMENT)
+
+// ---------------------------------------------------------------------------
+// How the comparison was run (the benchmark slides)
+// ---------------------------------------------------------------------------
+
+export type Placement = 'split' | 'one-socket'
+
+/** One row of a comparison CSV, finished or skipped. */
+export interface BenchRow {
+  placement: Placement
+  threads: number
+  itersPerThread: number
+  ok: boolean
+}
+
+const benchRows = (csv: string): BenchRow[] =>
+  parseCsv(csv).map(row => ({
+    placement: row.placement as Placement,
+    threads: Number(row.threads),
+    itersPerThread: Number(row.iters_per_thread),
+    ok: row.status === 'ok',
+  }))
+
+const COMPARISON_ROWS = [clhCsv, hclhCsv, pthreadCsv].map(benchRows)
+
+/**
+ * Lock acquisitions per run: the fixed total that the threads split between
+ * them. Every row of every lock must agree, or the throughputs aren't comparable.
+ */
+export const TOTAL_ACQS = (() => {
+  const totals = new Set(COMPARISON_ROWS.flat().map(row => row.threads * row.itersPerThread))
+  if (totals.size !== 1)
+    throw new Error(`lock comparison CSVs disagree on the total acquisitions: ${[...totals].join(', ')}`)
+  return [...totals][0]
+})()
+
+/** Every thread count and placement the comparison was run with (the same for all three locks). */
+export const SWEEP_ROWS: readonly BenchRow[] = COMPARISON_ROWS[0]
+
+/** HCLH combining delay at each thread count, in µs (tuned on the split placement, used for both). */
+export const HCLH_DELAYS = THREADS.map((threads) => {
+  const row = parseCsv(hclhCsv).find(r => r.placement === PLACEMENT && Number(r.threads) === threads)
+  if (!row)
+    throw new Error(`HCLH: no ${PLACEMENT} delay for ${threads} threads`)
+  return { threads, us: Number(row.wait_ns) / 1000 }
+})

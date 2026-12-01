@@ -19,6 +19,11 @@ export function parseCsv(raw: string): CsvRow[] {
 /** Rows of a benchmark run that finished (skipped runs have no numbers). */
 export const okRows = (raw: string) => parseCsv(raw).filter(row => row.status === 'ok')
 
+const COMPACT = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 })
+
+/** Short count for slides: 10000000 → "10M", 2500000 → "2.5M", 156250 → "156.25K". */
+export const compactCount = (n: number) => COMPACT.format(n)
+
 /** SVG path through the given points, in user units. */
 export const linePath = (points: readonly { x: number, y: number }[]) =>
   points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('')
