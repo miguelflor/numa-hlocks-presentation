@@ -107,7 +107,7 @@ barrier_wait(&amp;start);
 
           <div v-else-if="active.id === 'hclh'" key="hclh" class="detail">
             <div class="detail-title">combining delay, per thread count</div>
-            <div class="delays">
+            <div class="delays" :style="{ gridTemplateColumns: `repeat(${HCLH_DELAYS.length}, 1fr)` }">
               <div
                 v-for="(d, i) in HCLH_DELAYS"
                 :key="d.threads"
@@ -162,7 +162,8 @@ m-&gt;last_node = my_node;</code></pre>
 
 .stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* The code needs less width than the lock card's delay chips. */
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 1.2rem;
   width: 100%;
   max-width: 900px;
@@ -294,10 +295,10 @@ m-&gt;last_node = my_node;</code></pre>
   margin-top: 1.1rem;
 }
 
+/* One chip per thread count (the count comes from the CSV). */
 .delays {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.4rem;
+  gap: 0.3rem;
   margin: 0.55rem 0 1.1rem;
 }
 
@@ -315,6 +316,7 @@ m-&gt;last_node = my_node;</code></pre>
 .delay-threads {
   color: var(--slate);
   font: 600 0.8rem/1.2 'Fira Code', ui-monospace, monospace;
+  white-space: nowrap;
 }
 
 .delay-threads::after {

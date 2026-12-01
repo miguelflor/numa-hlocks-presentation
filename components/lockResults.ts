@@ -103,10 +103,19 @@ export const TOTAL_ACQS = (() => {
 /** Every thread count and placement the comparison was run with (the same for all three locks). */
 export const SWEEP_ROWS: readonly BenchRow[] = COMPARISON_ROWS[0]
 
-/** HCLH combining delay at each thread count, in µs (tuned on the split placement, used for both). */
-export const HCLH_DELAYS = THREADS.map((threads) => {
-  const row = parseCsv(hclhCsv).find(r => r.placement === PLACEMENT && Number(r.threads) === threads)
-  if (!row)
-    throw new Error(`HCLH: no ${PLACEMENT} delay for ${threads} threads`)
-  return { threads, us: Number(row.wait_ns) / 1000 }
-})
+/**
+ * HCLH combining delay at every thread count it was run with, in µs, from both
+ * placements (1 thread only runs on one socket). Tuned on the split placement
+ * and reused for one socket, so the two must agree.
+ */
+export const HCLH_DELAYS = (() => {
+  const delays = new Map<number, number>()
+  for (const row of okRows(hclhCsv)) {
+    const threads = Number(row.threads)
+    const us = Number(row.wait_ns) / 1000
+    if (delays.has(threads) && delays.get(threads) !== us)
+      throw new Error(`HCLH: placements disagree on the delay for ${threads} threads`)
+    delays.set(threads, us)
+  }
+  return [...delays].sort(([a], [b]) => a - b).map(([threads, us]) => ({ threads, us }))
+})()
