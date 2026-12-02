@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useSlideShown } from './chart'
 import type { PaperData, PaperRect } from './paperTypes'
 
 /**
- * Papers laid side by side on a desk. For each paper in turn the camera shows
- * its first page, scrolls down to page `scrollTo`, then zooms to each mark
- * while an amber pen underlines it. Moving on to the next paper is a sideways
- * pan: each paper's first page lies level with the last page shown of the
- * previous one.
+ * Papers laid side by side on a desk. For each paper in turn the camera zooms
+ * to its header (title, authors, affiliation, at the same zoom for every
+ * paper), then scrolls to each mark and zooms in while an amber pen underlines
+ * it. Moving on to the next paper is a sideways pan: each paper's first page
+ * lies level with the last page shown of the previous one.
  *
- *   per paper:  first page, scrolled to `scrollTo` (skipped if it is page 1),
- *               one step per mark
+ *   per paper:  header (the first page, zoomed), one step per mark
  *
- * A slide using this needs `clicks: <number of steps over all papers> - 1`.
+ * Before the slide is shown the first page is seen whole, so the header zoom
+ * plays when the slide appears. A slide using this needs
+ * `clicks: <number of steps over all papers> - 1`.
  *
  * The desk fills its nearest positioned ancestor; pass `aspect` when that box
  * is not the 16:9 slide.
@@ -62,18 +64,19 @@ const PEN_MAX_MS = 450
 interface Shot {
   paper: number
   page: number
-  /** Mark index within the paper, or null for a whole page. */
+  /** Mark index within the paper, or null for the header. */
   mark: number | null
 }
 
 const shots = computed<Shot[]>(() =>
   papers.value.flatMap((paper, index) => {
-    const pages: Shot[] = [{ paper: index, page: 1, mark: null }]
-    if (paper.scrollTo !== 1) pages.push({ paper: index, page: paper.scrollTo, mark: null })
+    const header: Shot = { paper: index, page: 1, mark: null }
     const marks = paper.marks.map((mark, i) => ({ paper: index, page: mark.page, mark: i }))
-    return [...pages, ...marks]
+    return [header, ...marks]
   }),
 )
+
+const isShown = useSlideShown()
 
 const step = computed(() =>
   Math.max(0, Math.min(Math.trunc(props.step), shots.value.length - 1)),
@@ -104,29 +107,41 @@ function boundsOf(rects: readonly PaperRect[]): PaperRect {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
 }
 
+/** Zoom that fits `box` (percent of the page) in the focus area of the desk. */
+function fitScale(paper: number, box: PaperRect): number {
+  const width = (layout.value[paper].width * box.w) / 100
+  const height = (PAGE_HEIGHT * box.h) / 100
+  return Math.min(FOCUS_MAX_W / width, FOCUS_MAX_H / height, MAX_ZOOM)
+}
+
+/** One zoom for every header, the largest at which all of them fit. */
+const headerScale = computed(() =>
+  Math.min(...papers.value.map((paper, index) => fitScale(index, paper.header))),
+)
+
 /** What the camera looks at: a point on the desk and a zoom. */
 const camera = computed(() => {
   const { paper, page, mark } = shot.value
   const column = layout.value[paper]
-  if (mark === null) {
+
+  // Whole first page until the slide appears, so the zoom to the header is seen.
+  if (step.value === 0 && !isShown.value) {
     return { x: column.centreX, y: pageTop(paper, page) + PAGE_HEIGHT / 2, scale: 1, focusY: 0.5 }
   }
 
-  const box = boundsOf(papers.value[paper].marks[mark].rects)
-  const width = (column.width * box.w) / 100
-  const height = (PAGE_HEIGHT * box.h) / 100
+  const box =
+    mark === null ? papers.value[paper].header : boundsOf(papers.value[paper].marks[mark].rects)
   return {
     x: column.left + (column.width * (box.x + box.w / 2)) / 100,
     y: pageTop(paper, page) + (PAGE_HEIGHT * (box.y + box.h / 2)) / 100,
-    scale: Math.min(FOCUS_MAX_W / width, FOCUS_MAX_H / height, MAX_ZOOM),
+    scale: mark === null ? headerScale.value : fitScale(paper, box),
     focusY: FOCUS_Y,
   }
 })
 
 const cameraTransform = computed(() => {
   const { x, y, scale, focusY } = camera.value
-  const focusX = shot.value.mark === null ? 0.5 : FOCUS_X
-  const tx = (focusX - scale * x) * 100
+  const tx = (FOCUS_X - scale * x) * 100
   const ty = (focusY - scale * y) * 100
   return `translate(${tx}%, ${ty}%) scale(${scale})`
 })
@@ -191,11 +206,6 @@ const pageViews = computed(() =>
     }))
   }),
 )
-
-/** The citation of the paper in view, hidden while zoomed into its text. */
-const citation = computed(() =>
-  shot.value.mark === null ? papers.value[shot.value.paper].citation : null,
-)
 </script>
 
 <template>
@@ -215,10 +225,6 @@ const citation = computed(() =>
         </template>
       </div>
     </div>
-
-    <Transition name="citation" mode="out-in">
-      <p v-if="citation" :key="citation" class="citation">{{ citation }}</p>
-    </Transition>
   </div>
 </template>
 
@@ -265,30 +271,9 @@ const citation = computed(() =>
   transition-delay: var(--delay);
 }
 
-.citation {
-  position: absolute;
-  left: 24px;
-  bottom: 14px;
-  margin: 0;
-  color: rgb(0 0 0 / 0.55);
-  font: 500 0.75rem/1 'Fira Code', ui-monospace, monospace;
-}
-
-.citation-enter-active,
-.citation-leave-active {
-  transition: opacity 250ms ease-out;
-}
-
-.citation-enter-from,
-.citation-leave-to {
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .camera,
-  .underline,
-  .citation-enter-active,
-  .citation-leave-active {
+  .underline {
     transition: none;
   }
 }

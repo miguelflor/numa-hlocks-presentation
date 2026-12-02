@@ -127,8 +127,8 @@ layout: section
 ---
 layout: none
 # What do we expect.
-# Per paper: first page, scroll to its page, one step per mark (components/PaperDesk.vue); minus one.
-clicks: 5
+# Per paper: the header, then one step per mark (components/PaperDesk.vue); minus one.
+clicks: 3
 ---
 
 <PaperDesk :step="$clicks" :names="['luchangco-2006', 'boyd-wickizer-2012']" />

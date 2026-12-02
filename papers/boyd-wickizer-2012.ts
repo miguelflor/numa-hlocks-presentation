@@ -1,22 +1,26 @@
 import type { PaperData } from '../components/paperTypes'
 
 /**
- * Rectangles come from `scripts/pdf-highlights.py --page 9`. Pages 1-8 only fly
- * past, so they are small JPEGs; page 9 is zoomed into and needs the resolution:
+ * Rectangles come from `scripts/pdf-highlights.py --page 9`. Pages 2-8 only fly
+ * past, so they are small JPEGs; pages 1 (header) and 9 (marked phrase) are
+ * zoomed into and need the resolution:
  *
  *   pdftoppm -hide-annotations -r 90  -jpeg -singlefile -f N -l N paper/boyd-wickizer-locks.pdf public/papers/boyd-wickizer-2012/page-N
- *   pdftoppm -hide-annotations -r 300 -png  -singlefile -f 9 -l 9 paper/boyd-wickizer-locks.pdf public/papers/boyd-wickizer-2012/page-9
+ *   pdftoppm -hide-annotations -r 300 -png  -singlefile -f N -l N paper/boyd-wickizer-locks.pdf public/papers/boyd-wickizer-2012/page-N   # N = 1, 9
  */
 const PAGE_COUNT = 9
+/** Pages the camera zooms into. */
+const SHARP_PAGES = [1, PAGE_COUNT]
 const DIR = 'papers/boyd-wickizer-2012'
 
 export default {
   citation: 'S. Boyd-Wickizer, M. F. Kaashoek, R. Morris, N. Zeldovich, 2012 · Linux Symposium',
   pages: Array.from({ length: PAGE_COUNT }, (_, i) =>
-    i + 1 === PAGE_COUNT ? `${DIR}/page-${i + 1}.png` : `${DIR}/page-${i + 1}.jpg`,
+    SHARP_PAGES.includes(i + 1) ? `${DIR}/page-${i + 1}.png` : `${DIR}/page-${i + 1}.jpg`,
   ),
   aspect: 0.7727,
-  scrollTo: 9,
+  // Title, authors and affiliation, measured by eye on page 1.
+  header: { x: 19, y: 9, w: 65, h: 9.5 },
   marks: [
     {
       // "the HCLH lock improves performance of the CLH lock by only 2%, and is not shown"

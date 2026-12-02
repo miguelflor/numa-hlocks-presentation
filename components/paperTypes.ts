@@ -16,13 +16,13 @@ export interface PaperMark {
 }
 
 export interface PaperData {
-  /** Short reference printed next to the pages. */
+  /** Short reference, used as the pages' alt text. */
   citation: string
   /** Page images, in order, relative to `public/`. */
   pages: readonly string[]
   /** Page width divided by page height (every page has the same size). */
   aspect: number
-  /** Page the camera scrolls to before zooming into the marks. */
-  scrollTo: number
+  /** Title, authors and affiliation on page 1: what the camera first zooms to. */
+  header: PaperRect
   marks: readonly PaperMark[]
 }
