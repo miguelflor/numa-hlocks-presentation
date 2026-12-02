@@ -224,6 +224,26 @@ clicks: 4
 
 ---
 layout: default
+# One click per group: counts that fit in one CCD, then those that spill over several (components/CcdThroughput.vue).
+clicks: 2
+---
+
+# CLH: throughput by CCDs used
+
+<CcdThroughput lock="clh" :step="$clicks" />
+
+---
+layout: default
+# One click: shade the thread counts where the throughput falls (components/CcdThroughput.vue).
+clicks: 1
+---
+
+# pthread_mutex_t: throughput by CCDs used
+
+<CcdThroughput lock="pthread" :step="$clicks" />
+
+---
+layout: default
 ---
 
 # 

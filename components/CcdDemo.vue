@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { CCD_COUNT, CORES_PER_CCD } from './lockResults'
 
 /**
  * Inside one AMD EPYC 7343 socket: what HCLH assumes vs. its real topology.
@@ -25,8 +26,6 @@ const VIEW_H = 460
 const LABEL_Y = 36
 
 const CORE = 36
-const CORES_PER_CCD = 4
-const CCD_COUNT = 4
 const CORE_COUNT = CORES_PER_CCD * CCD_COUNT
 const SLICE = { w: 174, h: 46 }
 

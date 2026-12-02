@@ -64,6 +64,23 @@ function placementSeries(csv: string, placement: string): ThroughputPoint[] {
 /** CLH with every thread on one socket (UMA) and split across both (NUMA). */
 export const CLH_UMA = placementSeries(clhCsv, 'one-socket')
 export const CLH_NUMA = placementSeries(clhCsv, PLACEMENT)
+/** pthread_mutex_t with threads split across both sockets. */
+export const PTHREAD_NUMA = placementSeries(pthreadCsv, PLACEMENT)
+
+// ---------------------------------------------------------------------------
+// EPYC 7343 topology (the CCD slides)
+// ---------------------------------------------------------------------------
+
+export const CORES_PER_CCD = 4
+export const CCD_COUNT = 4
+
+/**
+ * CCDs used on the busiest socket. Threads go round-robin over `sockets`
+ * sockets and fill the cores of each socket in order (as `place_threads` in
+ * the benchmarks does).
+ */
+export const ccdsPerSocket = (threads: number, sockets = 1) =>
+  Math.min(CCD_COUNT, Math.ceil(Math.ceil(threads / sockets) / CORES_PER_CCD))
 
 // ---------------------------------------------------------------------------
 // How the comparison was run (the benchmark slides)
