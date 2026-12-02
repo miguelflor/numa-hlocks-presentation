@@ -80,16 +80,6 @@ class: text-center
 
 ---
 layout: default
-# Must equal the number of thread counts in data/hclh_bench_wait_times.csv (one click per extra curve, plus the summary).
-clicks: 6
----
-
-# Fine tuning the combining delay
-
-<DelayTuning :step="$clicks" />
-
----
-layout: default
 # Must equal the number of captions in components/BenchRun.vue minus one.
 clicks: 7
 ---
@@ -117,6 +107,16 @@ clicks: 6
 # Thread counts and placement
 
 <BenchSweep :step="$clicks" />
+
+---
+layout: default
+# Must equal the number of thread counts in data/hclh_bench_wait_times.csv (one click per extra curve, plus the summary).
+clicks: 6
+---
+
+# Fine tuning the combining delay
+
+<DelayTuning :step="$clicks" />
 
 ---
 layout: section
