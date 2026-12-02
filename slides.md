@@ -244,7 +244,92 @@ clicks: 1
 
 ---
 layout: default
+# One click per question: it appears highlighted while it is answered, the earlier ones dim.
+clicks: 4
 ---
 
-# 
+# Questions from the class
 
+<div class="questions">
+  <div class="question" :class="{ shown: $clicks >= 1, current: $clicks === 1 }">
+    <span class="num">1</span>
+    <p>The paper ends by mentioning <b>HMCS</b>. What advantages would it have over these implementations?</p>
+  </div>
+  <div class="question" :class="{ shown: $clicks >= 2, current: $clicks === 2 }">
+    <span class="num">2</span>
+    <p>With threads spread unevenly, <b>1 on one socket and 63 on the other</b>, how does your code keep that lone thread from <b>starving</b>?</p>
+  </div>
+  <div class="question" :class="{ shown: $clicks >= 3, current: $clicks === 3 }">
+    <span class="num">3</span>
+    <p>Would an <b>HHCLH</b> (Hierarchical Hierarchical CLH) that also respects the <b>CCD&nbsp;/&nbsp;L3</b> boundaries when choosing who enters the critical section be interesting, or even possible?</p>
+  </div>
+  <div class="question" :class="{ shown: $clicks >= 4, current: $clicks === 4 }">
+    <span class="num">4</span>
+    <p>Why no tests with different <b>critical-section sizes</b> and different <b>levels of contention</b>?</p>
+  </div>
+</div>
+
+<style>
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 1.2rem;
+}
+
+.question {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.7rem 1.1rem;
+  border: 3px solid #d1d5db;
+  border-radius: 0.8rem;
+  background: #fff;
+  /* Hidden questions keep their space, so the list doesn't jump as they appear. */
+  opacity: 0;
+  transform: translateY(0.8rem);
+  transition: opacity 0.35s ease, transform 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.question.shown {
+  opacity: 0.35;
+  transform: none;
+}
+
+.question p {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.35;
+}
+
+.question .num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: #374151;
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 700;
+  transition: background-color 0.35s ease;
+}
+
+.question.current {
+  opacity: 1;
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.question.current .num {
+  background: #f59e0b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question,
+  .question .num {
+    transition: none;
+  }
+}
+</style>
