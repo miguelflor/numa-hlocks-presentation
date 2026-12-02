@@ -1,0 +1,12 @@
+/* Bullet-point slides: big text, spaced out, revealed one click at a time. */
+.key-points {
+  font-size: 1.9rem;
+}
+
+.key-points li {
+  line-height: 1.3;
+}
+
+.key-points li + li {
+  margin-top: 1.6rem;
+}

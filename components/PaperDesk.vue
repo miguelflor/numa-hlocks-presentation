@@ -55,8 +55,8 @@ const MAX_ZOOM = 3.4
 const CAMERA_MS = 650
 /** Extra camera time per desk height travelled, so long moves stay readable. */
 const TRAVEL_MS_PER_HEIGHT = 85
-/** The pen starts once the camera is almost in place. */
-const PEN_START = 0.85
+/** The pen waits for the camera to stop, then this long. */
+const PEN_PAUSE_MS = 120
 const PEN_MS_PER_PERCENT = 10
 const PEN_MIN_MS = 150
 const PEN_MAX_MS = 450
@@ -175,7 +175,7 @@ const pageViews = computed(() =>
     const column = layout.value[index]
     const marks = paper.marks.map((mark, i) => {
       // Draw the lines one after another, like a hand moving down the text.
-      let delay = cameraMs.value * PEN_START
+      let delay = cameraMs.value + PEN_PAUSE_MS
       const lines = mark.rects.map((rect) => {
         const duration = clamp(rect.w * PEN_MS_PER_PERCENT, PEN_MIN_MS, PEN_MAX_MS)
         const style = {

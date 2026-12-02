@@ -57,6 +57,27 @@ class: text-center
 
 ---
 layout: default
+class: flex flex-col justify-center
+---
+
+# HCLH
+
+<div class="key-points">
+
+<v-clicks>
+
+- One **local queue per NUMA node**, plus one **global queue**
+- Threads line up in their **local queue** first
+- A **combining delay** lets the local group grow
+- The group joins the global queue **at once**
+- Result: fewer **remote handoffs**
+
+</v-clicks>
+
+</div>
+
+---
+layout: default
 # Must equal the number of captions in components/HclhDemo.vue minus one.
 clicks: 9
 class: text-center
@@ -77,6 +98,12 @@ class: text-center
 # Splicing a slice: two swaps
 
 <SpliceDemo :step="$clicks" />
+
+---
+layout: section
+---
+
+# Benchmarks
 
 ---
 layout: default
@@ -141,7 +168,7 @@ class: flex flex-col justify-center
 
 # Expectations
 
-<div class="expectations">
+<div class="key-points">
 
 <v-clicks>
 
@@ -154,19 +181,11 @@ class: flex flex-col justify-center
 
 </div>
 
-<style>
-.expectations {
-  font-size: 1.9rem;
-}
+---
+layout: section
+---
 
-.expectations li {
-  line-height: 1.3;
-}
-
-.expectations li + li {
-  margin-top: 1.6rem;
-}
-</style>
+# Results
 
 ---
 layout: default
