@@ -14,6 +14,8 @@ const hidden = computed(() => currentLayout.value === 'cover' || currentLayout.v
 <style scoped>
 .slide-number {
   position: absolute;
+  /* The slides come later in the DOM; a slide with its own background would cover the number. */
+  z-index: 10;
   right: 28px;
   bottom: 16px;
   color: #64748b;

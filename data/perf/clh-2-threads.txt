@@ -1,8 +1,0 @@
-         4845.93 msec task-clock
-  12 023 779 210  cycles
-   8 147 932 732  instructions
-      37 629 356  L1-dcache-load-misses
-          11 113  cache-misses
-     2.426525772  seconds time elapsed
-     4.827712000  seconds user
-     0.002971000  seconds sys

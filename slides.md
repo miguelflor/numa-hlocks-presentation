@@ -281,16 +281,6 @@ class: flex flex-col justify-center
 </div>
 
 ---
-layout: default
-# 2 threads, then 6 threads (components/PerfOutput.vue).
-clicks: 1
----
-
-# perf: an example
-
-<PerfOutput :step="$clicks" />
-
----
 layout: section
 ---
 
@@ -308,9 +298,7 @@ class: flex flex-col justify-center
 <v-clicks>
 
 - Remote handoffs **53.5% → 4.6%**, speedup **1.3×**
-- Only with threads **split across both sockets**
 - **Combining delay** tuned for each thread count
-- Boyd-Wickizer et al.: only **2%** better than CLH
 - It knows **one** level of locality: the NUMA node
 
 </v-clicks>
@@ -319,14 +307,31 @@ class: flex flex-col justify-center
 
 ---
 layout: statement
+class: bg-black text-white
 ---
 
-# O HARDWARE IMPORTA
+# “O HARDWARE IMPORTA”
+
+<p class="author">João Lourenço</p>
 
 <style>
 h1 {
-  font-size: 6.5rem;
-  line-height: 1.1;
+  font-size: 6rem;
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.author {
+  margin-top: 2.5rem;
+  font-size: 2.2rem;
+  letter-spacing: 0.08em;
+  color: #d4d4d4;
+  /* The theme dims a paragraph right after a title. */
+  opacity: 1;
+}
+
+.author::before {
+  content: '— ';
 }
 </style>
 
