@@ -10,3 +10,8 @@
 .key-points li + li {
   margin-top: 1.6rem;
 }
+
+/* Titles stay on the left even on slides that centre their content (`class: text-center`). */
+.slidev-layout.default h1 {
+  text-align: left;
+}

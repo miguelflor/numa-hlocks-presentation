@@ -263,6 +263,85 @@ clicks: 1
 
 ---
 layout: default
+class: flex flex-col justify-center
+---
+
+# Careful: these are hypotheses
+
+<div class="key-points">
+
+<v-clicks>
+
+- The **CCD explanation** was **not measured**
+- We need a profiler: **perf**
+- **Cache misses** and cache activity per core
+
+</v-clicks>
+
+</div>
+
+---
+layout: default
+# 2 threads, then 6 threads (components/PerfOutput.vue).
+clicks: 1
+---
+
+# perf: an example
+
+<PerfOutput :step="$clicks" />
+
+---
+layout: section
+---
+
+# Conclusion
+
+---
+layout: default
+class: flex flex-col justify-center
+---
+
+# HCLH doesn't pay off here
+
+<div class="key-points">
+
+<v-clicks>
+
+- Remote handoffs **53.5% → 4.6%**, speedup **1.3×**
+- Only with threads **split across both sockets**
+- **Combining delay** tuned for each thread count
+- Boyd-Wickizer et al.: only **2%** better than CLH
+- It knows **one** level of locality: the NUMA node
+
+</v-clicks>
+
+</div>
+
+---
+layout: statement
+---
+
+# O HARDWARE IMPORTA
+
+<style>
+h1 {
+  font-size: 6.5rem;
+  line-height: 1.1;
+}
+</style>
+
+---
+layout: default
+# One click per level of the tree, from the cores up (components/HmcsTree.vue).
+clicks: 3
+---
+
+# HMCS: one lock per level
+
+<HmcsTree :step="$clicks" />
+
+---
+layout: default
 # One click per question: it appears highlighted while it is answered, the earlier ones dim.
 clicks: 4
 ---
