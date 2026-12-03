@@ -431,3 +431,23 @@ clicks: 4
   }
 }
 </style>
+
+---
+# Same as the cover (the first slide gets layout: cover by default), left up during Q&A.
+layout: cover
+---
+
+# Q&A
+
+Queue locks from flat to NUMA-aware
+
+<div class="pt-8 text-sm opacity-70">
+Miguel Flor · 73864
+<br/>
+José Costa · 72899
+</div>
+
+<QrCode
+  class="absolute bottom-10 right-10"
+  url="https://miguelflor.github.io/numa-hlocks-presentation/"
+/>
