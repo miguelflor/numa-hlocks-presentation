@@ -89,17 +89,6 @@ class: text-center
 
 
 ---
-layout: default
-# Must equal the number of scenes in components/SpliceDemo.vue minus one.
-clicks: 6
-class: text-center
----
-
-# Splicing a slice: two swaps
-
-<SpliceDemo :step="$clicks" />
-
----
 layout: section
 ---
 
